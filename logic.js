@@ -78,3 +78,6 @@ export function nextSession(now = new Date()) {
   do d.setDate(d.getDate() + 1); while (!TRAIN_DAYS.includes(d.getDay()));
   return d;
 }
+
+// Which sound a rep should make: "target" when you reach it, "bonus" for each rep past it.
+export const repCue = (reps, target) => (!target || reps < target ? null : reps === target ? "target" : "bonus");

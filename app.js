@@ -1,6 +1,6 @@
 // P-1 push-up counter: UI wiring (top) + low-poly 3D robot doing push-ups (bottom).
 import * as THREE from "three";
-import { load, save, dropLast, stats, streak, LEVELS, saveTest, logSet, REST_S, restLabel, nextSession } from "./logic.js?v=5";
+import { load, save, dropLast, stats, streak, LEVELS, saveTest, logSet, REST_S, restLabel, nextSession, repCue } from "./logic.js?v=8";
 
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, "0");
@@ -17,7 +17,9 @@ function render() {
   $("goal").textContent = !p ? "Test day · max reps"
     : restEnd ? `Rest ${restLabel(Math.max(0, Math.ceil((restEnd - Date.now()) / 1000)))}`
     : sessionDone && reps === 0 ? `Done · next ${next} · ${LEVELS[p.level]} ${p.target}+`
+    : reps >= p.target ? `Target ✓${reps > p.target ? " +" + (reps - p.target) : ""} · keep going or rate`
     : `${LEVELS[p.level]} · set ${p.done + 1}/3 · ${p.target}+`;
+  $("tap").classList.toggle("done", !!p && reps >= p.target);
   $("test").hidden = !!p;
   document.querySelectorAll("[data-r]").forEach((b) => { b.hidden = !p; });
   $("spec").innerHTML = [["Today", s.todayReps], ["Best", s.best], ["Total", s.allReps], ["Streak", streak(state) + "d"]]
@@ -31,8 +33,23 @@ function render() {
 $("tap").addEventListener("pointerdown", (e) => {
   e.preventDefault();
   restEnd = 0; reps++; render(); pushUp();
+  const cue = state.plan && repCue(reps, state.plan.target);
+  if (cue === "target") ding([880, 1320], 0.5); else if (cue === "bonus") ding([1320], 0.15);
   $("tap").classList.add("hit"); setTimeout(() => $("tap").classList.remove("hit"), 120);
 });
+// Sound: a short "ding" made with Web Audio. iPhone only allows it after a tap, so it is unlocked on the first tap.
+let audio;
+function ding(notes, len) {
+  audio ??= new AudioContext();
+  audio.resume();
+  notes.forEach((f, i) => {
+    const t = audio.currentTime + i * 0.12, o = audio.createOscillator(), g = audio.createGain();
+    o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
+  });
+}
+document.addEventListener("pointerdown", () => { audio ??= new AudioContext(); audio.resume(); }, { once: true });
 const commit = (next) => { state = next; save(localStorage, state); reps = 0; render(); };
 $("test").onclick = () => { if (reps > 0) commit(saveTest(state, reps)); };
 document.querySelectorAll("[data-r]").forEach((b) => { b.onclick = () => {
@@ -43,7 +60,7 @@ document.querySelectorAll("[data-r]").forEach((b) => { b.onclick = () => {
 const flash = () => { $("tap").classList.add("hit"); setTimeout(() => $("tap").classList.remove("hit"), 600); };
 setInterval(() => {
   if (!restEnd) return;
-  if (Date.now() >= restEnd) { restEnd = 0; flash(); navigator.vibrate?.(400); }
+  if (Date.now() >= restEnd) { restEnd = 0; flash(); ding([660, 880], 0.5); }
   render();
 }, 250);
 $("undo").onclick = () => { reps = Math.max(0, reps - 1); render(); };
