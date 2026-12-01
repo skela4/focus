@@ -1,19 +1,25 @@
 // P-1 push-up counter: UI wiring (top) + low-poly 3D robot doing push-ups (bottom).
 import * as THREE from "three";
-import { load, save, dropLast, stats, streak, LEVELS, saveTest, logSet } from "./logic.js?v=4";
+import { load, save, dropLast, stats, streak, LEVELS, saveTest, logSet, REST_S, restLabel, nextSession } from "./logic.js?v=5";
 
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, "0");
 let state = load(localStorage);
 let reps = 0;
+let restEnd = 0; // ms timestamp, 0 = not resting
 
 function render() {
   $("reps").textContent = reps;
+  const s = stats(state);
   const p = state.plan;
-  $("goal").textContent = p ? `${LEVELS[p.level]} · set ${p.done + 1}/3 · ${p.target}+` : "Test day · max reps";
+  const sessionDone = p && p.done === 0 && s.today.some((x) => x.rating);
+  const next = nextSession().toLocaleDateString("en", { weekday: "short" });
+  $("goal").textContent = !p ? "Test day · max reps"
+    : restEnd ? `Rest ${restLabel(Math.max(0, Math.ceil((restEnd - Date.now()) / 1000)))}`
+    : sessionDone && reps === 0 ? `Done · next ${next} · ${LEVELS[p.level]} ${p.target}+`
+    : `${LEVELS[p.level]} · set ${p.done + 1}/3 · ${p.target}+`;
   $("test").hidden = !!p;
   document.querySelectorAll("[data-r]").forEach((b) => { b.hidden = !p; });
-  const s = stats(state);
   $("spec").innerHTML = [["Today", s.todayReps], ["Best", s.best], ["Total", s.allReps], ["Streak", streak(state) + "d"]]
     .map(([k, v]) => `<div class="row"><span>${k}</span><span>${v}</span></div>`).join("");
   $("log").innerHTML = s.today.map((x) => {
@@ -24,12 +30,22 @@ function render() {
 
 $("tap").addEventListener("pointerdown", (e) => {
   e.preventDefault();
-  reps++; render(); pushUp();
+  restEnd = 0; reps++; render(); pushUp();
   $("tap").classList.add("hit"); setTimeout(() => $("tap").classList.remove("hit"), 120);
 });
 const commit = (next) => { state = next; save(localStorage, state); reps = 0; render(); };
 $("test").onclick = () => { if (reps > 0) commit(saveTest(state, reps)); };
-document.querySelectorAll("[data-r]").forEach((b) => { b.onclick = () => commit(logSet(state, reps, b.dataset.r)); });
+document.querySelectorAll("[data-r]").forEach((b) => { b.onclick = () => {
+  if (reps <= 0) return;
+  commit(logSet(state, reps, b.dataset.r));
+  if (state.plan.done > 0) { restEnd = Date.now() + REST_S * 1000; render(); } // no rest after the last set
+}; });
+const flash = () => { $("tap").classList.add("hit"); setTimeout(() => $("tap").classList.remove("hit"), 600); };
+setInterval(() => {
+  if (!restEnd) return;
+  if (Date.now() >= restEnd) { restEnd = 0; flash(); navigator.vibrate?.(400); }
+  render();
+}, 250);
 $("undo").onclick = () => { reps = Math.max(0, reps - 1); render(); };
 $("drop").onclick = () => { if (confirm("Delete last saved set?")) { state = dropLast(state); save(localStorage, state); render(); } };
 render();

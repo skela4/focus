@@ -68,3 +68,13 @@ export function logSet(state, reps, rating, now = new Date()) {
   if (plan.done >= SETS) plan = { ...evaluate(plan, sets.slice(-SETS)), done: 0 };
   return { ...state, sets, plan };
 }
+
+// ---- Timing: rest between sets, fixed training days (Mon/Wed/Fri, same as the Telegram reminder) ----
+export const REST_S = 90;
+export const TRAIN_DAYS = [1, 3, 5];
+export const restLabel = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+export function nextSession(now = new Date()) {
+  const d = new Date(now);
+  do d.setDate(d.getDate() + 1); while (!TRAIN_DAYS.includes(d.getDay()));
+  return d;
+}
