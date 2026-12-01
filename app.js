@@ -1,6 +1,6 @@
 // Focus app: UI wiring (top) + low-poly 3D robot doing push-ups (bottom).
 import * as THREE from "three";
-import { load, save, dropLast, stats, streak, LEVELS, saveTest, logSet, REST_S, restLabel, nextSession, repCue } from "./logic.js?v=8";
+import { load, save, dropLast, stats, streak, LEVELS, saveTest, logSet, REST_S, restLabel, nextSession, repCue, loadStudy, STUDY_KEY, BREAK_S, studyLog } from "./logic.js?v=9";
 
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, "0");
@@ -66,6 +66,76 @@ setInterval(() => {
 $("undo").onclick = () => { reps = Math.max(0, reps - 1); render(); };
 $("drop").onclick = () => { if (confirm("Delete last saved set?")) { state = dropLast(state); save(localStorage, state); render(); } };
 render();
+
+/* ---------- Study mode: timed Khan blocks ---------- */
+const MIN = () => (window.__FAST ? 1000 : 60000); // test hook: 1 min = 1 s
+let study = loadStudy(localStorage);
+let run = null; // { i, phase: work|break|wait|rate, end, workStart, worked (min), items, early }
+const mmss = (ms) => restLabel(Math.max(0, Math.ceil(ms / 1000)));
+function setMode(m) {
+  localStorage.setItem("focus.tab", m);
+  $("push").hidden = m !== "push"; $("study").hidden = m !== "study";
+  $("m-push").classList.toggle("on", m === "push"); $("m-study").classList.toggle("on", m === "study");
+}
+$("m-push").onclick = () => setMode("push");
+$("m-study").onclick = () => { setMode("study"); renderStudy(); };
+function renderStudy() {
+  const p = study.plan, now = Date.now();
+  const label = `block ${run ? run.i : 1}/${p.blocks} · ${p.block} min`;
+  $("st-time").textContent = !run ? `${p.block}:00`
+    : run.phase === "work" || run.phase === "break" ? mmss(run.end - now)
+    : run.phase === "wait" ? "0:00" : run.items;
+  $("st-label").textContent = !run ? `${p.blocks}×${p.block} min · tap Start`
+    : run.phase === "work" ? `${label} · ${run.items} done · tap = +1`
+    : run.phase === "break" ? `Break · next block ${run.i + 1}/${p.blocks}`
+    : run.phase === "wait" ? `Break over · Start block ${run.i + 1}/${p.blocks}`
+    : run.early ? `${run.worked} min · ${run.items} items · stopped early` : `Done · ${run.worked} min · ${run.items} items · rate it`;
+  $("st-tap").classList.toggle("done", run?.phase === "rate");
+  $("st-start").hidden = !!run && run.phase !== "wait";
+  $("st-stop").hidden = !run || run.phase === "rate";
+  $("st-rate").hidden = run?.phase !== "rate";
+  document.querySelector('[data-s="easy"]').hidden = !!run?.early;
+  const mins = study.log.reduce((n, x) => n + x.minutes, 0), items = study.log.reduce((n, x) => n + x.items, 0);
+  $("st-spec").innerHTML = [["Next", `${p.blocks}×${p.block}m`], ["Sessions", study.log.length], ["Minutes", mins], ["Items", items]]
+    .map(([k, v]) => `<div class="row"><span>${k}</span><span>${v}</span></div>`).join("");
+  $("st-log").innerHTML = study.log.slice(-7).reverse().map((x) => {
+    const d = new Date(x.t);
+    return `<div class="row"><span>${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })} · ${pad(d.getHours())}:${pad(d.getMinutes())}</span><span>${x.minutes}m · ${x.items} · ${x.rating}</span></div>`;
+  }).join("");
+}
+const startWork = () => { const t = Date.now(); run.phase = "work"; run.workStart = t; run.end = t + study.plan.block * MIN(); };
+$("st-start").onclick = () => {
+  if (run && run.phase !== "wait") return;
+  if (!run) run = { i: 1, worked: 0, items: 0, early: false };
+  else run.i++;
+  startWork(); renderStudy();
+};
+$("st-tap").addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  if (run?.phase !== "work") return;
+  run.items++; pushUp(); ding([1320], 0.15); renderStudy();
+});
+$("st-stop").onclick = () => {
+  if (run.phase === "work") run.worked += Math.round((Date.now() - run.workStart) / MIN());
+  run.early = true;
+  if (run.worked === 0 && run.items === 0) run = null; else run.phase = "rate";
+  renderStudy();
+};
+document.querySelectorAll("[data-s]").forEach((b) => { b.onclick = () => {
+  study = studyLog(study, { minutes: run.worked, items: run.items, rating: b.dataset.s });
+  localStorage.setItem(STUDY_KEY, JSON.stringify(study)); run = null; renderStudy();
+}; });
+setInterval(() => {
+  if (!run || Date.now() < run.end) { if (run && run.phase !== "rate") renderStudy(); return; }
+  if (run.phase === "work") {
+    run.worked += study.plan.block; ding([880, 1320], 0.5);
+    if (run.i >= study.plan.blocks) run.phase = "rate";
+    else { run.phase = "break"; run.end = Date.now() + BREAK_S * 1000 * MIN() / 60000; }
+  } else if (run.phase === "break") { run.phase = "wait"; ding([660, 880], 0.5); }
+  renderStudy();
+}, 250);
+setMode(localStorage.getItem("focus.tab") === "study" ? "study" : "push");
+renderStudy();
 
 /* ---------- 3D: same studio look as K-9 ---------- */
 const stage = $("stage");

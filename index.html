@@ -20,13 +20,13 @@
   .cross { position:absolute; width:11px; height:11px; pointer-events:none; }
   .cross::before, .cross::after { content:""; position:absolute; background:var(--mut); }
   .cross::before { left:5px; top:0; width:1px; height:11px; } .cross::after { top:5px; left:0; height:1px; width:11px; }
-  #tap { display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; min-height:34vh; margin-top:12px;
+  #tap, .tap { display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; min-height:34vh; margin-top:12px;
          background:none; border:1px solid var(--ink); font:inherit; color:var(--ink); touch-action:manipulation; user-select:none; -webkit-user-select:none; transition:background .12s; }
-  #tap small { margin-top:8px; font-size:11px; color:var(--mut); letter-spacing:.2em; }
+  #tap small, .tap small { margin-top:8px; font-size:11px; color:var(--mut); letter-spacing:.2em; }
   [hidden] { display:none !important; }
-  #tap.done { background:var(--acc); }
-  #tap.hit { background:var(--acc); }
-  #reps { font:700 128px/1 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:-.05em; }
+  #tap.done, .tap.done { background:var(--acc); }
+  #tap.hit, .tap.hit { background:var(--acc); }
+  #reps, .big { font:700 128px/1 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:-.05em; }
   .tabs { display:flex; margin-top:14px; border-top:1px solid var(--ink); }
   .tabs button { flex:1; background:none; border:0; border-right:1px solid var(--line); padding:12px 4px; font:inherit; font-size:11px; color:var(--ink); text-align:center; }
   .tabs button:last-child { border-right:0; }
@@ -34,17 +34,21 @@
   .grid { display:grid; grid-template-columns:1fr 1fr; gap:0 18px; border-top:1px solid var(--ink); margin-top:14px; padding-top:10px; }
   .row { display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding:5px 0; font-size:11px; }
   .row span:first-child { color:var(--mut); }
+  .mode button.on { box-shadow:inset 0 -2px 0 var(--ink); font-weight:700; }
+  #khan { display:block; margin-top:14px; padding:12px; border:1px solid var(--ink); color:var(--ink); text-align:center; text-decoration:none; font-size:11px; }
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
 <body>
 <div class="sheet">
   <h1>Focus</h1>
+  <nav class="tabs up mode"><button id="m-push" class="on">Push</button><button id="m-study">Study</button></nav>
 
   <div class="stage" id="stage">
     <div class="cross" style="left:6%;top:12%"></div><div class="cross" style="right:6%;top:12%"></div>
   </div>
 
+  <section id="push">
   <button id="tap" class="up"><span id="reps">0</span><small id="goal"></small></button>
 
   <div class="tabs up" id="rate">
@@ -58,7 +62,21 @@
 
   <div class="grid up" id="spec"></div>
   <div class="up" id="log" style="margin-top:14px;border-top:1px solid var(--ink)"></div>
+  </section>
+
+  <section id="study" hidden>
+    <button id="st-tap" class="up tap"><span id="st-time" class="big">15:00</span><small id="st-label"></small></button>
+    <div class="tabs up" id="st-ctl">
+      <button id="st-start">Start</button><button id="st-stop">Stop</button>
+    </div>
+    <div class="tabs up" id="st-rate" style="margin-top:0" hidden>
+      <button data-s="easy">Easy</button><button data-s="good">Good</button><button data-s="hard">Hard</button>
+    </div>
+    <a id="khan" class="up" href="https://www.khanacademy.org/math/algebra/x2f8bb11595b61c86:foundation-algebra" target="_blank" rel="noopener">Open Khan · Algebra 1 ↗</a>
+    <div class="grid up" id="st-spec"></div>
+    <div class="up" id="st-log" style="margin-top:14px;border-top:1px solid var(--ink)"></div>
+  </section>
 </div>
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>
