@@ -21,3 +21,12 @@ export function stats(state, now = new Date()) {
     best: state.sets.reduce((m, s) => Math.max(m, s.reps), 0), allReps: sum(state.sets),
   };
 }
+
+export function streak(state, now = new Date()) {
+  const days = new Set(state.sets.map((s) => day(s.at)));
+  const d = new Date(now);
+  if (!days.has(day(d))) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (days.has(day(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}

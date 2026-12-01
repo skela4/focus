@@ -1,6 +1,6 @@
 // P-1 push-up counter: UI wiring (top) + low-poly 3D robot doing push-ups (bottom).
 import * as THREE from "three";
-import { load, save, endSet, dropLast, stats } from "./logic.js";
+import { load, save, endSet, dropLast, stats, streak } from "./logic.js";
 
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, "0");
@@ -10,7 +10,7 @@ let reps = 0;
 function render() {
   $("reps").textContent = reps;
   const s = stats(state);
-  $("spec").innerHTML = [["Today reps", s.todayReps], ["Today sets", s.todaySets], ["Best set", s.best], ["All-time", s.allReps]]
+  $("spec").innerHTML = [["Today reps", s.todayReps], ["Today sets", s.todaySets], ["Best set", s.best], ["All-time", s.allReps], ["Streak", streak(state) + " d"]]
     .map(([k, v]) => `<div class="row"><span>${k}</span><span>${v}</span></div>`).join("");
   $("log").innerHTML = s.today.map((x, i) => {
     const d = new Date(x.at);
