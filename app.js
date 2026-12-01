@@ -12,8 +12,8 @@ function render() {
   $("reps").textContent = reps;
   const s = stats(state);
   const p = state.plan;
-  const sessionDone = p && p.done === 0 && s.today.some((x) => x.rating);
-  const next = nextSession().toLocaleDateString("en", { weekday: "short" });
+  const sessionDone = p && p.done === 0 && s.today.some((x) => x.rating || x.test); // test day counts as today's session
+  const next = nextSession().toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
   $("goal").textContent = !p ? "Test day · max reps"
     : restEnd ? `Rest ${restLabel(Math.max(0, Math.ceil((restEnd - Date.now()) / 1000)))}`
     : sessionDone && reps === 0 ? `Done · next ${next} · ${LEVELS[p.level]} ${p.target}+`
@@ -24,7 +24,7 @@ function render() {
     .map(([k, v]) => `<div class="row"><span>${k}</span><span>${v}</span></div>`).join("");
   $("log").innerHTML = s.today.map((x) => {
     const d = new Date(x.at);
-    return `<div class="row"><span>${pad(d.getHours())}:${pad(d.getMinutes())}</span><span>${x.test ? "test · " : ""}${x.reps}</span></div>`;
+    return `<div class="row"><span>${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })} · ${pad(d.getHours())}:${pad(d.getMinutes())}</span><span>${x.test ? "test · " : ""}${x.reps}</span></div>`;
   }).join("");
 }
 
