@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>P-1 · Push-up counter</title>
+<style>
+  :root { --bg:#e7e7e3; --ink:#161616; --mut:#8a8a85; --line:#c9c9c3; --acc:#b6e01f; }
+  * { box-sizing:border-box; margin:0; -webkit-tap-highlight-color:transparent; }
+  html, body { background:var(--bg); color:var(--ink); font:12px/1.4 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.04em; }
+  .up { text-transform:uppercase; }
+  .sheet { position:relative; max-width:640px; margin:auto; padding:18px 16px 40px; }
+  .sheet::before, .sheet::after { content:""; position:absolute; width:14px; height:14px; border:0 solid var(--ink); pointer-events:none; }
+  .sheet::before { top:8px; left:8px; border-width:1px 0 0 1px; }
+  .sheet::after { top:8px; right:8px; border-width:1px 1px 0 0; }
+  .meta { display:flex; justify-content:space-between; color:var(--mut); font-size:10px; }
+  h1 { font:700 46px/1 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:-.02em; margin:10px 0 2px; }
+  .sub { font-size:11px; letter-spacing:.18em; }
+  .stage { position:relative; height:28vh; min-height:190px; margin-top:10px; }
+  .stage canvas { display:block; width:100% !important; height:100% !important; }
+  .cross { position:absolute; width:11px; height:11px; pointer-events:none; }
+  .cross::before, .cross::after { content:""; position:absolute; background:var(--mut); }
+  .cross::before { left:5px; top:0; width:1px; height:11px; } .cross::after { top:5px; left:0; height:1px; width:11px; }
+  #tap { display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; min-height:34vh; margin-top:12px;
+         background:none; border:1px solid var(--ink); font:inherit; color:var(--ink); touch-action:manipulation; user-select:none; -webkit-user-select:none; transition:background .12s; }
+  #tap.hit { background:var(--acc); }
+  #reps { font:700 128px/1 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:-.05em; }
+  #tap small { margin-top:6px; font-size:10px; color:var(--mut); letter-spacing:.2em; }
+  .tabs { display:flex; margin-top:14px; border-top:1px solid var(--ink); }
+  .tabs button { flex:1; background:none; border:0; border-right:1px solid var(--line); padding:12px 4px; font:inherit; font-size:11px; color:#5d5d58; text-align:left; }
+  .tabs button:last-child { border-right:0; }
+  .tabs button b { display:block; font-size:9px; font-weight:400; }
+  .tabs button:active { color:var(--ink); box-shadow:inset 0 2px 0 var(--ink); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:0 18px; border-top:1px solid var(--ink); margin-top:14px; padding-top:10px; }
+  .row { display:flex; justify-content:space-between; border-bottom:1px solid var(--line); padding:5px 0; font-size:11px; }
+  .row span:first-child { color:var(--mut); }
+  h2 { font-size:10px; font-weight:400; letter-spacing:.2em; color:var(--mut); margin-top:16px; }
+  .note { margin-top:14px; color:var(--mut); font-size:10px; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<div class="sheet">
+  <div class="meta up"><span>Archive 002 · Serial 40918</span><span>Rep counter</span></div>
+  <h1>P-1</h1>
+  <div class="sub up">Unit 02 · Push-up drill</div>
+
+  <div class="stage" id="stage">
+    <div class="cross" style="left:6%;top:12%"></div><div class="cross" style="right:6%;top:12%"></div>
+  </div>
+
+  <button id="tap" class="up"><span id="reps">0</span><small>Tap with nose / chest · 1 tap = 1 rep</small></button>
+
+  <div class="tabs up">
+    <button id="end"><b>01</b>End set</button>
+    <button id="undo"><b>02</b>Undo rep</button>
+    <button id="drop"><b>03</b>Del last set</button>
+  </div>
+
+  <div class="grid up" id="spec"></div>
+  <h2 class="up">Today's log</h2>
+  <div class="up" id="log"></div>
+  <p class="note up">Saved on this phone only (localStorage)</p>
+</div>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
