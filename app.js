@@ -10,12 +10,12 @@ let reps = 0;
 function render() {
   $("reps").textContent = reps;
   const s = stats(state);
-  $("spec").innerHTML = [["Today reps", s.todayReps], ["Today sets", s.todaySets], ["Best set", s.best], ["All-time", s.allReps], ["Streak", streak(state) + " d"]]
+  $("spec").innerHTML = [["Today", s.todayReps], ["Best", s.best], ["Total", s.allReps], ["Streak", streak(state) + "d"]]
     .map(([k, v]) => `<div class="row"><span>${k}</span><span>${v}</span></div>`).join("");
-  $("log").innerHTML = s.today.map((x, i) => {
+  $("log").innerHTML = s.today.map((x) => {
     const d = new Date(x.at);
-    return `<div class="row"><span>Set ${pad(i + 1)} · ${pad(d.getHours())}:${pad(d.getMinutes())}</span><span>${x.reps} reps</span></div>`;
-  }).join("") || `<div class="row"><span>No sets yet</span><span>—</span></div>`;
+    return `<div class="row"><span>${pad(d.getHours())}:${pad(d.getMinutes())}</span><span>${x.reps}</span></div>`;
+  }).join("");
 }
 
 $("tap").addEventListener("pointerdown", (e) => {
