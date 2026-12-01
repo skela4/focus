@@ -81,3 +81,25 @@ export function nextSession(now = new Date()) {
 
 // Which sound a rep should make: "target" when you reach it, "bonus" for each rep past it.
 export const repCue = (reps, target) => (!target || reps < target ? null : reps === target ? "target" : "bonus");
+
+// Study mode: timed blocks (minutes) that adapt like the push-up plan.
+export const STUDY_KEY = "study.v1";
+export const BREAK_S = 300;
+export const newStudyPlan = () => ({ block: 15, blocks: 2, easy: 0 });
+export function loadStudy(storage) {
+  try { return JSON.parse(storage.getItem(STUDY_KEY)) ?? { plan: newStudyPlan(), log: [] }; }
+  catch { return { plan: newStudyPlan(), log: [] }; }
+}
+export function studyEvaluate(p, rating) {
+  if (rating === "easy") {
+    if (p.easy < 1) return { ...p, easy: p.easy + 1 };
+    return p.block >= 25 ? { block: 25, blocks: Math.min(4, p.blocks + 1), easy: 0 } : { ...p, block: p.block + 5, easy: 0 };
+  }
+  if (rating === "hard") {
+    return p.block > 10 ? { ...p, block: p.block - 5, easy: 0 } : { block: 10, blocks: Math.max(2, p.blocks - 1), easy: 0 };
+  }
+  return { ...p, easy: 0 };
+}
+export function studyLog(state, { minutes, items, rating }, now = new Date()) {
+  return { plan: studyEvaluate(state.plan, rating), log: [...state.log, { t: now.toISOString(), minutes, items, rating }] };
+}
