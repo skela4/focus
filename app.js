@@ -1,6 +1,6 @@
 // P-1 push-up counter: UI wiring (top) + low-poly 3D robot doing push-ups (bottom).
 import * as THREE from "three";
-import { load, save, endSet, dropLast, stats, streak } from "./logic.js";
+import { load, save, dropLast, stats, streak, LEVELS, saveTest, logSet } from "./logic.js?v=4";
 
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, "0");
@@ -9,12 +9,16 @@ let reps = 0;
 
 function render() {
   $("reps").textContent = reps;
+  const p = state.plan;
+  $("goal").textContent = p ? `${LEVELS[p.level]} · set ${p.done + 1}/3 · ${p.target}+` : "Test day · max reps";
+  $("test").hidden = !!p;
+  document.querySelectorAll("[data-r]").forEach((b) => { b.hidden = !p; });
   const s = stats(state);
   $("spec").innerHTML = [["Today", s.todayReps], ["Best", s.best], ["Total", s.allReps], ["Streak", streak(state) + "d"]]
     .map(([k, v]) => `<div class="row"><span>${k}</span><span>${v}</span></div>`).join("");
   $("log").innerHTML = s.today.map((x) => {
     const d = new Date(x.at);
-    return `<div class="row"><span>${pad(d.getHours())}:${pad(d.getMinutes())}</span><span>${x.reps}</span></div>`;
+    return `<div class="row"><span>${pad(d.getHours())}:${pad(d.getMinutes())}</span><span>${x.test ? "test · " : ""}${x.reps}</span></div>`;
   }).join("");
 }
 
@@ -23,7 +27,9 @@ $("tap").addEventListener("pointerdown", (e) => {
   reps++; render(); pushUp();
   $("tap").classList.add("hit"); setTimeout(() => $("tap").classList.remove("hit"), 120);
 });
-$("end").onclick = () => { state = endSet(state, reps); save(localStorage, state); reps = 0; render(); };
+const commit = (next) => { state = next; save(localStorage, state); reps = 0; render(); };
+$("test").onclick = () => { if (reps > 0) commit(saveTest(state, reps)); };
+document.querySelectorAll("[data-r]").forEach((b) => { b.onclick = () => commit(logSet(state, reps, b.dataset.r)); });
 $("undo").onclick = () => { reps = Math.max(0, reps - 1); render(); };
 $("drop").onclick = () => { if (confirm("Delete last saved set?")) { state = dropLast(state); save(localStorage, state); render(); } };
 render();

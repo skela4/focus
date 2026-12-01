@@ -22,6 +22,8 @@
   .cross::before { left:5px; top:0; width:1px; height:11px; } .cross::after { top:5px; left:0; height:1px; width:11px; }
   #tap { display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; min-height:34vh; margin-top:12px;
          background:none; border:1px solid var(--ink); font:inherit; color:var(--ink); touch-action:manipulation; user-select:none; -webkit-user-select:none; transition:background .12s; }
+  #tap small { margin-top:8px; font-size:11px; color:var(--mut); letter-spacing:.2em; }
+  [hidden] { display:none !important; }
   #tap.hit { background:var(--acc); }
   #reps { font:700 128px/1 ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:-.05em; }
   .tabs { display:flex; margin-top:14px; border-top:1px solid var(--ink); }
@@ -42,10 +44,13 @@
     <div class="cross" style="left:6%;top:12%"></div><div class="cross" style="right:6%;top:12%"></div>
   </div>
 
-  <button id="tap" class="up"><span id="reps">0</span></button>
+  <button id="tap" class="up"><span id="reps">0</span><small id="goal"></small></button>
 
-  <div class="tabs up">
-    <button id="end">End set</button>
+  <div class="tabs up" id="rate">
+    <button id="test">Save test</button>
+    <button data-r="easy">Easy</button><button data-r="good">Good</button><button data-r="hard">Hard</button>
+  </div>
+  <div class="tabs up" style="margin-top:0">
     <button id="undo">Undo</button>
     <button id="drop">Delete</button>
   </div>
@@ -53,6 +58,6 @@
   <div class="grid up" id="spec"></div>
   <div class="up" id="log" style="margin-top:14px;border-top:1px solid var(--ink)"></div>
 </div>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>
