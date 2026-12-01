@@ -1,4 +1,4 @@
-// P-1 push-up counter: UI wiring (top) + low-poly 3D robot doing push-ups (bottom).
+// Focus app: UI wiring (top) + low-poly 3D robot doing push-ups (bottom).
 import * as THREE from "three";
 import { load, save, dropLast, stats, streak, LEVELS, saveTest, logSet, REST_S, restLabel, nextSession, repCue } from "./logic.js?v=8";
 
